@@ -4,7 +4,6 @@ import mongoose from 'mongoose'
 import cors from 'cors'
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import jsonlogger from 'husky-logger'
 import uploadRoutes from './routes/upload.js'
 import authRoutes from './routes/auth.js'
 import userRoutes from './routes/user.js'
@@ -24,14 +23,22 @@ import projectRoutes from './routes/project.js'
 import societyRoutes from './routes/society.js'
 import inventoryRoutes from './routes/inventory.js'
 
+const logger = {
+    info: console.log,
+    error: console.error,
+    warn: console.warn,
+    debug: console.debug
+};
+
+
 dotenv.config()
 const app = express()
-const CONNECTION_URL = process.env.ATLAS_URL
+const CONNECTION_URL = process.env.COMPASS_URL; // use local MongoDB
+// const CONNECTION_URL = process.env.ATLAS_URL
 // const CONNECTION_URL = process.env.COMPASS_URL
 const PORT = process.env.PORT || 4000
 app.use(cors())
 app.use(express.json())
-jsonlogger();
 // serving static files | images
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

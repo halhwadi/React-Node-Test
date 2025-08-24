@@ -1,4 +1,4 @@
-import toast from 'react-hot-toast'
+﻿import toast from 'react-hot-toast'
 import * as api from '../api'
 import { start, end, error, registerReducer, loginReducer, logoutReducer, getUserReducer, getClientsReducer, getUsersReducer, getEmployeesReducer, createClientReducer, createEmployeeReducer, updateUserReducer, deleteUserReducer, } from '../reducer/user'
 import Cookies from 'js-cookie'
@@ -21,7 +21,16 @@ export const login = (userData, navigate) => async (dispatch) => {
         dispatch(start())
         const { data } = await api.login(userData)
         const { token, ...result } = data.result
+
+        console.log("Full login response:", data.result)   // 👀 check here
+        console.log("Token extracted:", token)
+
+        // Save full user profile in cookie
         Cookies.set('crm_profile', JSON.stringify(data.result))
+
+        // Save token in localStorage for API calls
+        localStorage.setItem('token', token)
+
         dispatch(loginReducer(result))
         navigate('/')
         dispatch(end())
@@ -31,6 +40,8 @@ export const login = (userData, navigate) => async (dispatch) => {
         dispatch(error(err.message))
     }
 }
+
+
 export const changePassword = (passwordData, navigate) => async (dispatch) => {
     try {
         dispatch(start())
@@ -110,18 +121,7 @@ export const getClients = () => async (dispatch) => {
         dispatch(error(err.message))
     }
 }
-export const getEmployeeClients = () => async (dispatch) => {
-    try {
-        dispatch(start())
-        const { data } = await api.getEmployeeClients()
-        dispatch(getClientsReducer(data.result))
-        dispatch(end())
-    } catch (err) {
-        const message = err?.response?.data?.message || err?.message || "Something went wrong"
-        toast.error(message)
-        dispatch(error(err.message))
-    }
-}
+
 export const getEmployees = () => async (dispatch) => {
     try {
         dispatch(start())

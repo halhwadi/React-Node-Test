@@ -110,13 +110,26 @@ export const getEmployees = async (req, res, next) => {
 
 export const createClient = async (req, res, next) => {
     try {
-
+        // check if email already exists
         const findedUser = await User.findOne({ email: req.body.email })
-        if (Boolean(findedUser)) return next(createError(400, 'Email already exist'))
+        if (findedUser) return next(createError(400, 'Email already exists'))
 
-        const result = await User.create({ ...req.body, role: 'client' })
-        res.status(200).json({ result, message: 'client created seccessfully', success: true })
+        // hash password before saving
+        const salt = await bcrypt.genSalt(10)
+        const hashedPassword = await bcrypt.hash(req.body.password, salt)
 
+        // create user with hashed password
+        const result = await User.create({
+            ...req.body,
+            password: hashedPassword,
+            role: 'client'
+        })
+
+        res.status(201).json({
+            result,
+            message: 'Client created successfully',
+            success: true
+        })
     } catch (err) {
         next(createError(500, err.message))
     }
